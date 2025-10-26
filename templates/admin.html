@@ -1,0 +1,194 @@
+{% extends "base.html" %}
+
+{% block title %}About - Medical Prescription AI{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-lg-10 mx-auto">
+        <div class="text-center mb-4">
+            <h2 class="text-primary">
+                <i class="fas fa-info-circle me-2"></i>
+                About Medical Prescription AI
+            </h2>
+            <p class="text-muted">Learn about the AI-powered medical prescription recommendation system</p>
+        </div>
+
+        <!-- System Overview -->
+        <div class="card shadow mb-4">
+            <div class="card-header bg-success text-white">
+                <h5 class="mb-0">
+                    <i class="fas fa-brain me-2"></i>
+                    How It Works
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6">
+                        <h6><i class="fas fa-1 text-primary me-2"></i>Select Patient</h6>
+                        <p class="text-muted">Choose from 100 patients with historical medical data.</p>
+                        
+                        <h6><i class="fas fa-2 text-primary me-2"></i>Select Symptoms</h6>
+                        <p class="text-muted">Choose current symptoms for targeted recommendations.</p>
+                    </div>
+                    <div class="col-md-6">
+                        <h6><i class="fas fa-3 text-primary me-2"></i>AI Analysis</h6>
+                        <p class="text-muted">AI analyzes patient history and symptom patterns.</p>
+                        
+                        <h6><i class="fas fa-4 text-primary me-2"></i>Get Results</h6>
+                        <p class="text-muted">Receive personalized medication recommendations.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Data Information -->
+        <div class="card shadow mb-4">
+            <div class="card-header bg-success text-white">
+                <h5 class="mb-0">
+                    <i class="fas fa-database me-2"></i>
+                    Data Information
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6">
+                        <h6>Patient Data</h6>
+                        <ul class="list-unstyled">
+                            <li><i class="fas fa-file-csv text-success me-2"></i>specific_synthetic_patient_data.csv</li>
+                            <li><i class="fas fa-users text-primary me-2"></i>Patient ratings and interactions</li>
+                        </ul>
+                    </div>
+                    <div class="col-md-6">
+                        <h6>Prescription Database</h6>
+                        <ul class="list-unstyled">
+                            <li><i class="fas fa-file-csv text-success me-2"></i>prescriptions.csv</li>
+                            <li><i class="fas fa-pills text-primary me-2"></i>Medication details and instructions</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- System Information -->
+        <div class="card shadow">
+            <div class="card-header bg-secondary text-white">
+                <h5 class="mb-0">
+                    <i class="fas fa-info-circle me-2"></i>
+                    System Information
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-4">
+                        <h6>Algorithm</h6>
+                        <p class="text-muted">Matrix Factorization with TruncatedSVD</p>
+                    </div>
+                    <div class="col-md-4">
+                        <h6>Features</h6>
+                        <p class="text-muted">Patient ID, Medication ID, Temporal features</p>
+                    </div>
+                    <div class="col-md-4">
+                        <h6>Prediction Range</h6>
+                        <p class="text-muted">1-5 effectiveness rating</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+$(document).ready(function() {
+    checkModelStatus();
+    
+    $('#trainModelBtn').on('click', function() {
+        trainModel();
+    });
+    
+    $('#refreshStatusBtn').on('click', function() {
+        checkModelStatus();
+    });
+});
+
+function checkModelStatus() {
+    $.get('/api/model_status')
+        .done(function(data) {
+            let statusHtml = '';
+            
+            if (data.is_trained) {
+                statusHtml = `
+                    <div class="alert alert-success" role="alert">
+                        <i class="fas fa-check-circle me-2"></i>
+                        <strong>Model is trained and ready!</strong>
+                        <p class="mb-0 mt-2">The recommendation system is operational and can provide predictions.</p>
+                    </div>
+                `;
+            } else {
+                statusHtml = `
+                    <div class="alert alert-warning" role="alert">
+                        <i class="fas fa-exclamation-triangle me-2"></i>
+                        <strong>Model needs training</strong>
+                        <p class="mb-0 mt-2">Please train the model before using the recommendation system.</p>
+                    </div>
+                `;
+            }
+            
+            $('#modelStatusInfo').html(statusHtml);
+        })
+        .fail(function() {
+            $('#modelStatusInfo').html(`
+                <div class="alert alert-danger" role="alert">
+                    <i class="fas fa-times-circle me-2"></i>
+                    <strong>Error checking model status</strong>
+                    <p class="mb-0 mt-2">Unable to connect to the system.</p>
+                </div>
+            `);
+        });
+}
+
+function trainModel() {
+    $('#trainModelBtn').prop('disabled', true);
+    $('#trainingProgress').show();
+    
+    // Simulate progress
+    let progress = 0;
+    const progressInterval = setInterval(function() {
+        progress += Math.random() * 15;
+        if (progress > 90) progress = 90;
+        
+        $('.progress-bar').css('width', progress + '%');
+        $('#trainingStatus').text('Training in progress... ' + Math.round(progress) + '%');
+    }, 1000);
+    
+    $.ajax({
+        url: '/api/train',
+        method: 'POST',
+        contentType: 'application/json'
+    })
+    .done(function(data) {
+        clearInterval(progressInterval);
+        $('.progress-bar').css('width', '100%');
+        $('#trainingStatus').text('Training completed successfully!');
+        
+        setTimeout(function() {
+            $('#trainingProgress').hide();
+            $('#trainModelBtn').prop('disabled', false);
+            checkModelStatus();
+        }, 2000);
+        
+        // Show training results
+        alert(`Training completed!\nMSE: ${data.mse}\nMAE: ${data.mae}`);
+    })
+    .fail(function(xhr) {
+        clearInterval(progressInterval);
+        $('#trainingProgress').hide();
+        $('#trainModelBtn').prop('disabled', false);
+        
+        const error = xhr.responseJSON?.error || 'Unknown error occurred';
+        alert('Training failed: ' + error);
+    });
+}
+</script>
+{% endblock %}

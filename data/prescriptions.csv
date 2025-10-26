@@ -1,0 +1,11 @@
+medication_id,Symptom Name,prescriptions
+101,"cold,allergy","Cetirizine - Take 1 tablet once daily at bedtime, Loratadine - Take 1 tablet once daily in the morning."
+102,cold,"Chlorpheniramine Syrup, Take 5 ml three times daily."
+103,cold,"Dextromethorphan Syrup, Take 10 ml twice daily after meals."
+104,"cough,allergy","Ambroxol - Take 1 tablet twice daily after meals, Loratadine - Take 1 tablet once daily in the morning."
+105,"cough,stomachache","Paracetamol, Take 1 tablet every 6 hours after meals if fever persists."
+106,cough,"Ibuprofen, Take 1 tablet every 8 hours after meals as needed."
+107,fever,"Naproxen - 250–500 mg twice daily, not exceeding 1,000 mg per day."
+108,"fever,stomachache","Dicyclomine - Take 1 tablet twice daily before meals, Paracetamol - Take 1 tablet every 6 hours after meals if fever persists."
+109,headache,Ibuprofen - Take 1 tablet every 8 hours after meals as needed.
+110,headache,"Aspirin - 325–650 mg every 4–6 hours, up to 4,000 mg per day."

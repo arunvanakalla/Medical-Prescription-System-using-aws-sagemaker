@@ -1,0 +1,281 @@
+{% extends "base.html" %}
+
+{% block title %}Home - Medical Prescription AI{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-lg-8 mx-auto">
+        <!-- Welcome Section -->
+        <div class="text-center mb-5">
+            <h1 class="display-4 text-primary">
+                <i class="fas fa-stethoscope me-3"></i>
+                Medical Prescription AI
+            </h1>
+            <p class="lead text-muted">
+                Intelligent medication recommendations powered by machine learning
+            </p>
+        </div>
+
+        <!-- Model Status Alert -->
+        <div id="modelStatus" class="alert alert-info" role="alert">
+            <i class="fas fa-info-circle me-2"></i>
+            <span id="modelStatusText">Checking model status...</span>
+        </div>
+
+        <!-- Patient Input Form -->
+        <div class="card shadow-lg">
+            <div class="card-header bg-primary text-white">
+                <h4 class="mb-0">
+                    <i class="fas fa-user-md me-2"></i>
+                    Patient Information
+                </h4>
+            </div>
+            <div class="card-body">
+                <form id="patientForm">
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="patientId" class="form-label">Patient ID</label>
+                            <select class="form-select" id="patientId" name="patient_id" required>
+                                <option value="">Select Patient...</option>
+                            </select>
+                            <div class="form-text">Choose from available patients in the system</div>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="daysSinceFirst" class="form-label">Days Since First Prescription</label>
+                            <input type="number" class="form-control" id="daysSinceFirst" name="days_since_first" 
+                                   value="0" min="0" max="365">
+                            <div class="form-text">Number of days since patient's first prescription</div>
+                        </div>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-12 mb-3">
+                            <label class="form-label">Current Symptoms</label>
+                            <div class="row">
+                                <div class="col-md-4">
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="checkbox" value="cold" id="symptom_cold">
+                                        <label class="form-check-label" for="symptom_cold">Cold</label>
+                                    </div>
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="checkbox" value="allergy" id="symptom_allergy">
+                                        <label class="form-check-label" for="symptom_allergy">Allergy</label>
+                                    </div>
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="checkbox" value="headache" id="symptom_headache">
+                                        <label class="form-check-label" for="symptom_headache">Headache</label>
+                                    </div>
+                                </div>
+                                <div class="col-md-4">
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="checkbox" value="fever" id="symptom_fever">
+                                        <label class="form-check-label" for="symptom_fever">Fever</label>
+                                    </div>
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="checkbox" value="cough" id="symptom_cough">
+                                        <label class="form-check-label" for="symptom_cough">Cough</label>
+                                    </div>
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="checkbox" value="stomach pain" id="symptom_stomach_pain">
+                                        <label class="form-check-label" for="symptom_stomach_pain">Stomach Pain</label>
+                                    </div>
+                                </div>
+                                <div class="col-md-4">
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="checkbox" value="all" id="symptom_all">
+                                        <label class="form-check-label" for="symptom_all">All Symptoms</label>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="form-text">Select the patient's current symptoms for targeted recommendations</div>
+                        </div>
+                    </div>
+                    
+                    <div class="d-grid">
+                        <button type="submit" class="btn btn-primary btn-lg">
+                            <i class="fas fa-pills me-2"></i>Get Medication Recommendations
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- Results Section -->
+        <div id="resultsSection" class="mt-4" style="display: none;">
+            <div class="card shadow">
+                <div class="card-header bg-success text-white">
+                    <h5 class="mb-0">
+                        <i class="fas fa-pills me-2"></i>
+                        Recommendations
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div id="resultsContent">
+                        <!-- Results will be populated here -->
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Features Section -->
+        <div class="row mt-5">
+            <div class="col-md-4 mb-4">
+                <div class="card h-100 text-center">
+                    <div class="card-body">
+                        <i class="fas fa-brain fa-3x text-primary mb-3"></i>
+                        <h5 class="card-title">AI-Powered</h5>
+                        <p class="card-text">Uses advanced machine learning algorithms to predict medication effectiveness.</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4 mb-4">
+                <div class="card h-100 text-center">
+                    <div class="card-body">
+                        <i class="fas fa-users fa-3x text-success mb-3"></i>
+                        <h5 class="card-title">Collaborative Filtering</h5>
+                        <p class="card-text">Learns from similar patients to provide personalized recommendations.</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4 mb-4">
+                <div class="card h-100 text-center">
+                    <div class="card-body">
+                        <i class="fas fa-shield-alt fa-3x text-warning mb-3"></i>
+                        <h5 class="card-title">Evidence-Based</h5>
+                        <p class="card-text">Recommendations based on real patient outcomes and medical data.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+$(document).ready(function() {
+    // Check model status
+    checkModelStatus();
+    
+    // Load patients
+    loadPatients();
+    
+    // Form submission
+    $('#patientForm').on('submit', function(e) {
+        e.preventDefault();
+        getRecommendations();
+    });
+});
+
+function checkModelStatus() {
+    $.get('/api/model_status')
+        .done(function(data) {
+            if (data.is_trained) {
+                $('#modelStatus').removeClass('alert-info').addClass('alert-success');
+                $('#modelStatusText').text('Model is ready for predictions');
+            } else {
+                $('#modelStatus').removeClass('alert-info').addClass('alert-warning');
+                $('#modelStatusText').html('Model needs training. <a href="/admin" class="alert-link">Go to Admin</a>');
+            }
+        })
+        .fail(function() {
+            $('#modelStatus').removeClass('alert-info').addClass('alert-danger');
+            $('#modelStatusText').text('Error checking model status');
+        });
+}
+
+function loadPatients() {
+    $.get('/api/patients')
+        .done(function(data) {
+            const select = $('#patientId');
+            data.patients.forEach(function(patientId) {
+                select.append(`<option value="${patientId}">Patient ${patientId}</option>`);
+            });
+        })
+        .fail(function() {
+            console.error('Failed to load patients');
+        });
+}
+
+function getRecommendations() {
+    const patientId = $('#patientId').val();
+    const daysSinceFirst = $('#daysSinceFirst').val();
+    const selectedSymptoms = getSelectedSymptoms();
+    
+    if (!patientId) {
+        alert('Please select a patient');
+        return;
+    }
+    
+    if (selectedSymptoms.length === 0) {
+        alert('Please select at least one symptom');
+        return;
+    }
+    
+    $.ajax({
+        url: '/api/recommendations',
+        method: 'POST',
+        contentType: 'application/json',
+        data: JSON.stringify({
+            patient_id: patientId,  // Keep as string
+            days_since_first: parseInt(daysSinceFirst),
+            top_k: 5,
+            symptoms: selectedSymptoms
+        })
+    })
+    .done(function(data) {
+        displayRecommendations(data.recommendations);
+    })
+    .fail(function(xhr) {
+        alert('Error: ' + (xhr.responseJSON?.error || 'Unknown error'));
+    });
+}
+
+function getSelectedSymptoms() {
+    const symptoms = [];
+    $('input[type="checkbox"]:checked').each(function() {
+        if ($(this).val() !== 'all') {
+            symptoms.push($(this).val());
+        }
+    });
+    
+    // If "All Symptoms" is checked, return all symptoms
+    if ($('#symptom_all').is(':checked')) {
+        return ['cold', 'allergy', 'headache', 'fever', 'cough', 'stomach pain'];
+    }
+    
+    return symptoms;
+}
+
+
+function displayRecommendations(recommendations) {
+    let html = '<div class="row">';
+    
+    recommendations.forEach(function(rec, index) {
+        const score = rec.score;
+        const scoreClass = score >= 4 ? 'success' : score >= 3 ? 'warning' : 'danger';
+        
+        html += `
+            <div class="col-md-6 mb-3">
+                <div class="card">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between align-items-start mb-2">
+                            <h6 class="card-title">Medication ${rec.medication_id}</h6>
+                            <span class="badge bg-${scoreClass}">Score: ${score}</span>
+                        </div>
+                        <p class="card-text"><strong>Symptom:</strong> ${rec.symptom}</p>
+                        <p class="card-text"><strong>Prescription:</strong></p>
+                        <p class="card-text small text-muted">${rec.prescription}</p>
+                    </div>
+                </div>
+            </div>
+        `;
+    });
+    
+    html += '</div>';
+    
+    $('#resultsContent').html(html);
+    $('#resultsSection').show();
+}
+</script>
+{% endblock %}

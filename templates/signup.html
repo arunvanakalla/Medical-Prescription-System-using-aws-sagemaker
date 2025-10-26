@@ -1,0 +1,187 @@
+{% extends "base.html" %}
+
+{% block title %}Sign Up - Medical Prescription AI{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8 col-lg-6">
+        <div class="card shadow-lg">
+            <div class="card-header bg-success text-white text-center">
+                <h4 class="mb-0">
+                    <i class="fas fa-user-plus me-2"></i>
+                    Create Account
+                </h4>
+            </div>
+            <div class="card-body">
+                <!-- Flash Messages -->
+                {% with messages = get_flashed_messages(with_categories=true) %}
+                    {% if messages %}
+                        {% for category, message in messages %}
+                            <div class="alert alert-{{ 'danger' if category == 'error' else category }} alert-dismissible fade show" role="alert">
+                                {{ message }}
+                                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                            </div>
+                        {% endfor %}
+                    {% endif %}
+                {% endwith %}
+
+                <!-- Initial Signup Form -->
+                <form method="POST" id="signupForm" {% if not show_otp_form %}style="display: block;"{% else %}style="display: none;"{% endif %}>
+                    <input type="hidden" name="action" value="send_otp">
+                    
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="username" class="form-label">Username</label>
+                            <div class="input-group">
+                                <span class="input-group-text">
+                                    <i class="fas fa-user"></i>
+                                </span>
+                                <input type="text" class="form-control" id="username" name="username" required>
+                            </div>
+                        </div>
+                        
+                        <div class="col-md-6 mb-3">
+                            <label for="phone_number" class="form-label">Phone Number</label>
+                            <div class="input-group">
+                                <span class="input-group-text">
+                                    <i class="fas fa-phone"></i>
+                                </span>
+                                <input type="tel" class="form-control" id="phone_number" name="phone_number" 
+                                       placeholder="+91 98765 43210" required>
+                            </div>
+                            <div class="form-text">Enter your Indian mobile number (10 digits starting with 6,7,8,9)</div>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="role" class="form-label">Role</label>
+                        <select class="form-select" id="role" name="role">
+                            <option value="doctor" selected>Doctor</option>
+                            <option value="nurse">Nurse</option>
+                            <option value="pharmacist">Pharmacist</option>
+                            <option value="admin">Administrator</option>
+                        </select>
+                    </div>
+                    
+                    <div class="d-grid">
+                        <button type="submit" class="btn btn-success btn-lg">
+                            <i class="fas fa-paper-plane me-2"></i>Send Verification Code
+                        </button>
+                    </div>
+                </form>
+
+                <!-- OTP Verification Form -->
+                <form method="POST" id="otpForm" {% if show_otp_form %}style="display: block;"{% else %}style="display: none;"{% endif %}>
+                    <input type="hidden" name="action" value="verify_otp">
+                    
+                    <div class="alert alert-info">
+                        <i class="fas fa-info-circle me-2"></i>
+                        We've sent a 6-digit verification code to your phone. Please check your messages and enter the code below.
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="otp" class="form-label">Verification Code</label>
+                        <div class="input-group">
+                            <span class="input-group-text">
+                                <i class="fas fa-key"></i>
+                            </span>
+                            <input type="text" class="form-control text-center" id="otp" name="otp" 
+                                   placeholder="123456" maxlength="6" required>
+                        </div>
+                        <div class="form-text">Enter the 6-digit code sent to your phone</div>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="password" class="form-label">Password</label>
+                            <div class="input-group">
+                                <span class="input-group-text">
+                                    <i class="fas fa-lock"></i>
+                                </span>
+                                <input type="password" class="form-control" id="password" name="password" required>
+                            </div>
+                            <div class="form-text">Minimum 6 characters</div>
+                        </div>
+                        
+                        <div class="col-md-6 mb-3">
+                            <label for="confirm_password" class="form-label">Confirm Password</label>
+                            <div class="input-group">
+                                <span class="input-group-text">
+                                    <i class="fas fa-lock"></i>
+                                </span>
+                                <input type="password" class="form-control" id="confirm_password" name="confirm_password" required>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="d-grid gap-2 d-md-flex justify-content-md-between">
+                        <button type="button" class="btn btn-outline-secondary" onclick="goBackToSignup()">
+                            <i class="fas fa-arrow-left me-2"></i>Back
+                        </button>
+                        <button type="submit" class="btn btn-success btn-lg">
+                            <i class="fas fa-check me-2"></i>Verify & Create Account
+                        </button>
+                    </div>
+                </form>
+                
+                <hr>
+                
+                <div class="text-center">
+                    <p class="mb-0">Already have an account?</p>
+                    <a href="{{ url_for('login') }}" class="btn btn-outline-primary">
+                        <i class="fas fa-sign-in-alt me-2"></i>Login
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+function goBackToSignup() {
+    document.getElementById('signupForm').style.display = 'block';
+    document.getElementById('otpForm').style.display = 'none';
+}
+
+// Auto-format phone number and OTP input
+document.addEventListener('DOMContentLoaded', function() {
+    const phoneInput = document.getElementById('phone_number');
+    const otpInput = document.getElementById('otp');
+    
+    // Format phone number for Indian format
+    if (phoneInput) {
+        phoneInput.addEventListener('input', function(e) {
+            let value = e.target.value.replace(/\D/g, '');
+            
+            // Handle Indian phone numbers
+            if (value.startsWith('91')) {
+                value = value.substring(2); // Remove country code
+            }
+            
+            if (value.length >= 6) {
+                if (value.length === 10) {
+                    // Format as +91 XXXXX XXXXX
+                    value = `+91 ${value.slice(0,5)} ${value.slice(5)}`;
+                } else if (value.length === 11 && value.startsWith('0')) {
+                    // Handle numbers starting with 0
+                    value = `+91 ${value.slice(1,6)} ${value.slice(6)}`;
+                } else if (value.length > 10) {
+                    // Truncate to 10 digits
+                    value = value.substring(0, 10);
+                    value = `+91 ${value.slice(0,5)} ${value.slice(5)}`;
+                }
+            }
+            e.target.value = value;
+        });
+    }
+    
+    // Format OTP input
+    if (otpInput) {
+        otpInput.addEventListener('input', function(e) {
+            // Only allow numbers
+            e.target.value = e.target.value.replace(/[^0-9]/g, '');
+        });
+    }
+});
+</script>
+{% endblock %}
